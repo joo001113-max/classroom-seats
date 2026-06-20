@@ -1,0 +1,746 @@
+/* ==========================================================================
+   🏫 스마트 학급 자리배치 & 자리뽑기 - style.css
+   ========================================================================== */
+
+/* 1. 디자인 토큰 및 변수 설정 */
+:root {
+  /* 다크 테마 (기본값) */
+  --bg-app: #0f172a;
+  --bg-panel: rgba(30, 41, 59, 0.7);
+  --bg-card: rgba(15, 23, 42, 0.6);
+  --border-color: rgba(255, 255, 255, 0.08);
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  
+  --primary: #6366f1;       /* Indigo */
+  --primary-hover: #4f46e5;
+  --accent: #f43f5e;        /* Rose (Roulette) */
+  --accent-hover: #e11d48;
+  --success: #10b981;       /* Emerald (Instant Draw) */
+  --success-hover: #059669;
+  --warning: #f59e0b;       /* Amber (Locked Seat) */
+  --warning-hover: #d97706;
+  --danger: #ef4444;        /* Red (Reset/Inactive) */
+  --danger-hover: #dc2626;
+
+  --card-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  --inner-shadow: inset 0 2px 4px 0 rgba(255, 255, 255, 0.05);
+  --glass-blur: blur(12px);
+  --font-family: 'Outfit', 'Noto Sans KR', sans-serif;
+  --cols: 5;
+}
+
+/* 라이트 테마 */
+[data-theme="light"] {
+  --bg-app: #f1f5f9;
+  --bg-panel: rgba(255, 255, 255, 0.75);
+  --bg-card: rgba(241, 245, 249, 0.8);
+  --border-color: rgba(0, 0, 0, 0.08);
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --accent: #e11d48;
+  --accent-hover: #be123c;
+  --success: #059669;
+  --success-hover: #047857;
+  
+  --card-shadow: 0 8px 32px 0 rgba(148, 163, 184, 0.15);
+  --inner-shadow: inset 0 2px 4px 0 rgba(255, 255, 255, 0.5);
+}
+
+/* 2. 전역 스타일 초기화 */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+body {
+  font-family: var(--font-family);
+  background-color: var(--bg-app);
+  color: var(--text-main);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  overflow-x: hidden;
+}
+
+/* 스크롤바 디자인 */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* 3. 레이아웃 구조 */
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 1400px;
+  width: 100%;
+  margin: 0 auto 24px auto;
+  padding: 0 8px;
+}
+
+.app-title-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.app-title {
+  font-size: 1.8rem;
+  font-weight: 800;
+  background: linear-gradient(to right, var(--primary), var(--accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: -0.5px;
+}
+
+.theme-toggle-btn {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  padding: 8px 16px;
+  border-radius: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  box-shadow: var(--card-shadow);
+  backdrop-filter: var(--glass-blur);
+}
+.theme-toggle-btn:hover {
+  background: var(--border-color);
+}
+
+.main-container {
+  display: grid;
+  grid-template-columns: 350px 1fr;
+  gap: 24px;
+  max-width: 1400px;
+  width: 100%;
+  margin: 0 auto;
+  flex-grow: 1;
+}
+
+/* 패널 공통 */
+.panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: var(--card-shadow);
+  backdrop-filter: var(--glass-blur);
+  display: flex;
+  flex-direction: column;
+}
+
+/* 4. 좌측 설정 패널 (Roster Panel) */
+.roster-panel {
+  gap: 20px;
+  max-height: calc(100vh - 120px);
+  position: sticky;
+  top: 24px;
+  overflow-y: auto;
+}
+
+.section-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.roster-textarea {
+  width: 100%;
+  height: 250px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  color: var(--text-main);
+  padding: 12px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  resize: none;
+  outline: none;
+  box-shadow: var(--inner-shadow);
+}
+.roster-textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+}
+
+.roster-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  text-align: center;
+}
+
+.stat-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 10px 4px;
+}
+
+.stat-val {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.btn-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* 공통 버튼 스타일 */
+.btn {
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  border: none;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+  box-shadow: var(--card-shadow);
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: white;
+}
+.btn-primary:hover {
+  background: var(--primary-hover);
+  transform: translateY(-2px);
+}
+
+.btn-success {
+  background: var(--success);
+  color: white;
+}
+.btn-success:hover {
+  background: var(--success-hover);
+  transform: translateY(-2px);
+}
+
+.btn-accent {
+  background: var(--accent);
+  color: white;
+}
+.btn-accent:hover {
+  background: var(--accent-hover);
+  transform: translateY(-2px);
+}
+
+.btn-secondary {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+}
+.btn-secondary:hover {
+  background: var(--border-color);
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: white;
+}
+.btn-danger:hover {
+  background: var(--danger-hover);
+  transform: translateY(-2px);
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+/* 5. 우측 교실 패널 (Classroom Panel) */
+.classroom-panel {
+  gap: 24px;
+  align-items: center;
+}
+
+/* 컨트롤 바 */
+.control-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  gap: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  padding: 16px;
+  border-radius: 16px;
+}
+
+.control-selectors {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.selector-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.selector-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+select {
+  background: var(--bg-app);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-weight: 600;
+  outline: none;
+  cursor: pointer;
+}
+
+.main-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.main-actions .btn {
+  padding: 10px 16px;
+  font-size: 0.9rem;
+}
+
+/* 교탁 */
+.teacher-desk {
+  width: 160px;
+  height: 50px;
+  background: linear-gradient(135deg, #475569, #334155);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px 8px 24px 24px;
+  font-weight: 800;
+  font-size: 1rem;
+  letter-spacing: 4px;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+  position: relative;
+}
+.teacher-desk::before {
+  content: 'SCREEN';
+  position: absolute;
+  top: -24px;
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  letter-spacing: 2px;
+  font-weight: 600;
+}
+
+/* 자리 배치도 그리드 */
+.seating-chart {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 5), 1fr);
+  gap: 16px;
+  width: 100%;
+  perspective: 1000px;
+}
+
+/* 6. 좌석 카드 스타일 */
+.seat {
+  position: relative;
+  min-height: 105px;
+  background: var(--bg-card);
+  border: 2px solid var(--border-color);
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 8px;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: var(--inner-shadow);
+}
+
+.seat:hover {
+  transform: translateY(-4px) scale(1.02);
+  border-color: var(--primary);
+  box-shadow: 0 8px 20px rgba(99, 102, 241, 0.15);
+}
+
+/* 좌석 번호 인디케이터 */
+.seat-number {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+/* 자물쇠 인디케이터 (고정석) */
+.seat-lock-badge {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  font-size: 0.75rem;
+  color: var(--warning);
+  display: none;
+}
+
+/* 좌석의 동물 아이콘 */
+.seat-animal {
+  font-size: 1.6rem;
+  margin-bottom: 2px;
+  display: none;
+  animation: float 2s ease-in-out infinite;
+}
+
+/* 학생 이름 */
+.seat-name {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: -0.2px;
+}
+
+/* 점유된 좌석 (배치 완료) */
+.seat.occupied {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(244, 63, 94, 0.1));
+  border-color: var(--primary);
+  animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  cursor: grab;
+}
+.seat.occupied:active {
+  cursor: grabbing;
+}
+.seat.occupied .seat-name {
+  color: var(--text-main);
+  font-size: 1.05rem;
+}
+.seat.occupied .seat-animal {
+  display: block;
+}
+
+/* 고정된 좌석 (Locked) */
+.seat.locked {
+  border-color: var(--warning) !important;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(245, 158, 11, 0.05));
+  box-shadow: 0 4px 15px rgba(245, 158, 11, 0.1);
+}
+.seat.locked .seat-lock-badge {
+  display: block;
+}
+
+/* 비활성화된 좌석 (통로 등) */
+.seat.inactive {
+  opacity: 0.25;
+  border-style: dashed;
+  background: transparent;
+  box-shadow: none;
+}
+.seat.inactive:hover {
+  transform: none;
+  border-color: var(--border-color);
+  box-shadow: none;
+}
+.seat.inactive .seat-name {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+/* 드로잉 룰렛 대상 좌석 */
+.seat.drawing {
+  border-color: var(--accent) !important;
+  background: linear-gradient(135deg, rgba(244, 63, 94, 0.25), rgba(99, 102, 241, 0.1));
+  box-shadow: 0 0 15px rgba(244, 63, 94, 0.4);
+  animation: pulseGlow 0.4s infinite alternate;
+}
+.seat.drawing .seat-name {
+  color: var(--accent);
+  font-size: 1.1rem;
+}
+.seat.drawing .seat-animal {
+  display: block;
+  animation: bounce 0.2s infinite alternate;
+}
+
+/* 드래그 앤 드롭 타겟 시각화 */
+.seat.drag-over {
+  border-color: var(--success) !important;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(16, 185, 129, 0.05)) !important;
+  transform: scale(1.05);
+}
+
+/* 7. 모달창 스타일 (좌석 고정 등 다용도) */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(15, 23, 42, 0.7);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.modal-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-content {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  padding: 24px;
+  width: 400px;
+  max-width: 90%;
+  box-shadow: var(--card-shadow);
+  transform: translateY(-20px);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.modal-overlay.active .modal-content {
+  transform: translateY(0);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 12px;
+}
+
+.modal-title {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.modal-close {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+.modal-close:hover {
+  color: var(--text-main);
+}
+
+.student-select-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  max-height: 250px;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.student-select-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  padding: 8px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s ease;
+}
+
+.student-select-btn:hover {
+  border-color: var(--primary);
+  background: rgba(99, 102, 241, 0.1);
+}
+
+.student-select-btn.selected {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: white;
+}
+
+/* 8. 애니메이션 정의 */
+@keyframes popIn {
+  0% {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.03);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes pulseGlow {
+  0% {
+    box-shadow: 0 0 10px rgba(244, 63, 94, 0.3);
+  }
+  100% {
+    box-shadow: 0 0 25px rgba(244, 63, 94, 0.6), 0 0 5px rgba(99, 102, 241, 0.4);
+  }
+}
+
+@keyframes bounce {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes float {
+  0% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+/* 9. A4 인쇄용 스타일 정의 (@media print) */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    padding: 0 !important;
+    min-height: auto !important;
+  }
+  
+  .app-header,
+  .roster-panel,
+  .control-bar,
+  .theme-toggle-btn,
+  .modal-overlay,
+  .seat-lock-badge {
+    display: none !important;
+  }
+  
+  .main-container {
+    display: block !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+  }
+  
+  .classroom-panel {
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+  }
+  
+  .teacher-desk {
+    background: #e2e8f0 !important;
+    color: #000000 !important;
+    border: 2px solid #000000 !important;
+    box-shadow: none !important;
+    margin-bottom: 40px !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  
+  .seating-chart {
+    grid-template-columns: repeat(var(--cols, 5), 1fr) !important;
+    gap: 12px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  
+  .seat {
+    min-height: 80px !important;
+    border: 2px solid #000000 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  
+  .seat.occupied {
+    background: #f1f5f9 !important;
+  }
+  
+  .seat.locked {
+    border-style: double !important;
+    border-width: 4px !important;
+  }
+  
+  .seat.inactive {
+    opacity: 0.1 !important;
+    border-style: dotted !important;
+  }
+  
+  .seat-name {
+    color: #000000 !important;
+    font-size: 1.1rem !important;
+  }
+  
+  .seat-animal {
+    font-size: 1.4rem !important;
+    -webkit-filter: grayscale(100%);
+    filter: grayscale(100%);
+  }
+}

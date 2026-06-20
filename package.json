@@ -1,0 +1,16 @@
+{
+  "name": "class-seating-app",
+  "version": "1.0.0",
+  "description": "스마트 학급 자리배치 및 자리뽑기 웹 애플리케이션",
+  "scripts": {
+    "dev": "npx -y http-server -p 3000 -o"
+  },
+  "keywords": [
+    "class",
+    "seating",
+    "random",
+    "roulette"
+  ],
+  "author": "antigravity",
+  "license": "ISC"
+}
